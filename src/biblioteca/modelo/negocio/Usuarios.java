@@ -1,14 +1,13 @@
 package biblioteca.modelo.negocio;
 
 import biblioteca.modelo.dominio.Usuario;
+import java.util.ArrayList;
 
 public class Usuarios {
-    private Usuario[] usuarios;
-    private int contador;
+    private ArrayList<Usuario> usuarios;
 
-    public Usuarios(int capacidad) {
-        this.usuarios = new Usuario[capacidad];
-        this.contador = 0;
+    public Usuarios() {
+        this.usuarios = new ArrayList<>();
     }
 
     public void alta(Usuario usuario) {
@@ -16,45 +15,30 @@ public class Usuarios {
             throw new IllegalArgumentException("El usuario no puede ser null");
         }
         if (buscar(usuario) != null) {
-            throw new IllegalStateException("El usuario ya existe en la coleccion");
+            throw new IllegalStateException("El usuario ya existe en la colección");
         }
-        if (contador >= usuarios.length) {
-            throw new IllegalStateException("No hay espacio para mas usuarios");
-        }
-        usuarios[contador++] = usuario;
+        usuarios.add(usuario);
     }
 
     public boolean baja(Usuario usuario) {
         if (usuario == null) {
             return false;
         }
-        for (int i = 0; i < contador; i++) {
-            if (usuarios[i].equals(usuario)) {
-                for (int j = i; j < contador - 1; j++) {
-                    usuarios[j] = usuarios[j + 1];
-                }
-                usuarios[--contador] = null;
-                return true;
-            }
-        }
-        return false;
+        return usuarios.remove(usuario);
     }
 
     public Usuario buscar(Usuario usuario) {
         if (usuario == null) {
             return null;
         }
-        for (int i = 0; i < contador; i++) {
-            if (usuarios[i].equals(usuario)) {
-                return usuarios[i];
-            }
+        int index = usuarios.indexOf(usuario);
+        if (index >= 0) {
+            return usuarios.get(index);
         }
         return null;
     }
 
-    public Usuario[] todos() {
-        Usuario[] resultado = new Usuario[contador];
-        System.arraycopy(usuarios, 0, resultado, 0, contador);
-        return resultado;
+    public ArrayList<Usuario> todos() {
+        return new ArrayList<>(usuarios);
     }
 }

@@ -3,24 +3,22 @@ package biblioteca.vista;
 import biblioteca.controlador.Controlador;
 import biblioteca.modelo.dominio.*;
 import java.time.LocalDate;
-
+import java.util.ArrayList;
+import java.util.Comparator;
 
 public class Vista {
     private Controlador controlador;
     private Consola consola;
 
-
     public Vista() {
         consola = new Consola();
     }
-
 
     public void setControlador(Controlador controlador) {
         if (controlador != null) {
             this.controlador = controlador;
         }
     }
-
 
     public void comenzar() {
         consola.comenzar();
@@ -32,12 +30,10 @@ public class Vista {
         } while (opcion != Opcion.SALIR);
     }
 
-
     public void terminar() {
         consola.terminar();
         System.out.println("Termina Vista");
     }
-
 
     private void ejecutarOpcion(Opcion opcion) {
         try {
@@ -82,7 +78,6 @@ public class Vista {
         }
     }
 
-
     private void insertarUsuario() {
         Usuario usuario = consola.nuevoUsuario(false);
         if (usuario != null) {
@@ -90,7 +85,6 @@ public class Vista {
             System.out.println("Usuario insertado correctamente");
         }
     }
-
 
     private void borrarUsuario() {
         Usuario usuario = consola.nuevoUsuario(true);
@@ -100,14 +94,12 @@ public class Vista {
         }
     }
 
-
     private void mostrarUsuarios() {
-        Usuario[] usuarios = controlador.listarUsuarios();
+        ArrayList<Usuario> usuarios = controlador.listarUsuarios();
+        // Ordenar alfabéticamente por nombre de A a Z
+        usuarios.sort(Comparator.comparing(u -> u.getNombre().toLowerCase()));
         consola.mostrarUsuarios(usuarios);
     }
-
-
-
 
     private void insertarLibro() {
         Libro libro = consola.nuevoLibro(false);
@@ -117,7 +109,6 @@ public class Vista {
         }
     }
 
-
     private void borrarLibro() {
         Libro libro = consola.nuevoLibro(true);
         if (libro != null) {
@@ -126,17 +117,16 @@ public class Vista {
         }
     }
 
-
     private void mostrarLibros() {
-        Libro[] libros = controlador.listarLibros();
+        ArrayList<Libro> libros = controlador.listarLibros();
+        // Ordenar alfabéticamente por título de A a Z
+        libros.sort(Comparator.comparing(l -> l.getTitulo().toLowerCase()));
         consola.mostrarLibros(libros);
     }
-
 
     private void nuevoPrestamo() {
         System.out.println("\n--- NUEVO PRÉSTAMO ---");
 
-        // Buscar libro
         Libro libroBusqueda = consola.nuevoLibro(true);
         if (libroBusqueda == null) {
             return;
@@ -147,7 +137,6 @@ public class Vista {
             return;
         }
 
-        // Buscar usuario
         Usuario usuarioBusqueda = consola.nuevoUsuario(true);
         if (usuarioBusqueda == null) {
             return;
@@ -158,17 +147,14 @@ public class Vista {
             return;
         }
 
-        // Registrar préstamo
         LocalDate fecha = consola.leerFecha();
         controlador.prestar(libro, usuario, fecha);
         System.out.println("Préstamo registrado correctamente");
     }
 
-
     private void devolverPrestamo() {
         System.out.println("\n--- DEVOLUCIÓN DE PRÉSTAMO ---");
 
-        // Buscar libro
         Libro libroBusqueda = consola.nuevoLibro(true);
         if (libroBusqueda == null) {
             return;
@@ -179,7 +165,6 @@ public class Vista {
             return;
         }
 
-        // Buscar usuario
         Usuario usuarioBusqueda = consola.nuevoUsuario(true);
         if (usuarioBusqueda == null) {
             return;
@@ -190,7 +175,6 @@ public class Vista {
             return;
         }
 
-        // Registrar devolución
         LocalDate fechaDevolucion = consola.leerFecha();
         if (controlador.devolverPrestamo(libro, usuario, fechaDevolucion)) {
             System.out.println("Devolución registrada correctamente");
@@ -199,12 +183,14 @@ public class Vista {
         }
     }
 
-
     private void mostrarPrestamos() {
-        Prestamo[] prestamos = controlador.listarPrestamos();
+        ArrayList<Prestamo> prestamos = controlador.listarPrestamos();
+        // Ordenar por fecha de inicio descendente; empate → nombre del usuario A-Z
+        prestamos.sort(Comparator
+                .comparing(Prestamo::getFinicio).reversed()
+                .thenComparing(p -> p.getUsuario().getNombre().toLowerCase()));
         consola.mostrarPrestamos(prestamos);
     }
-
 
     private void mostrarPrestamosUsuario() {
         System.out.println("\n--- PRÉSTAMOS DE USUARIO ---");
@@ -219,7 +205,11 @@ public class Vista {
             return;
         }
 
-        Prestamo[] prestamos = controlador.listarPrestamosUsuario(usuario);
+        ArrayList<Prestamo> prestamos = controlador.listarPrestamosUsuario(usuario);
+        // Ordenar por fecha de inicio descendente; empate → nombre del usuario A-Z
+        prestamos.sort(Comparator
+                .comparing(Prestamo::getFinicio).reversed()
+                .thenComparing(p -> p.getUsuario().getNombre().toLowerCase()));
         consola.mostrarPrestamos(prestamos);
     }
 }

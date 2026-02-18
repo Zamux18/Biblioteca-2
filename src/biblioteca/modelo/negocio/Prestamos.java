@@ -4,30 +4,26 @@ import biblioteca.modelo.dominio.Libro;
 import biblioteca.modelo.dominio.Prestamo;
 import biblioteca.modelo.dominio.Usuario;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 public class Prestamos {
-    private Prestamo[] prestamos;
-    private int contador;
+    private ArrayList<Prestamo> prestamos;
 
-    public Prestamos(int capacidad) {
-        this.prestamos = new Prestamo[capacidad];
-        this.contador = 0;
+    public Prestamos() {
+        this.prestamos = new ArrayList<>();
     }
 
     public void prestar(Libro libro, Usuario usuario, LocalDate fecha) {
         if (libro == null || usuario == null || fecha == null) {
-            throw new IllegalArgumentException("Los parametros no pueden ser null");
+            throw new IllegalArgumentException("Los parámetros no pueden ser null");
         }
         if (libro.getUnidadesDisponibles() <= 0) {
             throw new IllegalStateException("No hay unidades disponibles del libro");
         }
-        if (contador >= prestamos.length) {
-            throw new IllegalStateException("No hay espacio para mas prestamos");
-        }
 
         Prestamo prestamo = new Prestamo(libro, usuario, fecha);
         libro.tomarPrestado();
-        prestamos[contador++] = prestamo;
+        prestamos.add(prestamo);
     }
 
     public boolean devolver(Libro libro, Usuario usuario, LocalDate fechaDevolucion) {
@@ -35,8 +31,7 @@ public class Prestamos {
             return false;
         }
 
-        for (int i = 0; i < contador; i++) {
-            Prestamo p = prestamos[i];
+        for (Prestamo p : prestamos) {
             if (!p.isDevuelto() &&
                     p.getLibro().equals(libro) &&
                     p.getUsuario().equals(usuario)) {
@@ -47,31 +42,20 @@ public class Prestamos {
         return false;
     }
 
-    public Prestamo[] prestamosUsuario(Usuario usuario) {
+    public ArrayList<Prestamo> prestamosUsuario(Usuario usuario) {
+        ArrayList<Prestamo> resultado = new ArrayList<>();
         if (usuario == null) {
-            return new Prestamo[0];
+            return resultado;
         }
-
-        int count = 0;
-        for (int i = 0; i < contador; i++) {
-            if (prestamos[i].getUsuario().equals(usuario)) {
-                count++;
-            }
-        }
-
-        Prestamo[] resultado = new Prestamo[count];
-        int index = 0;
-        for (int i = 0; i < contador; i++) {
-            if (prestamos[i].getUsuario().equals(usuario)) {
-                resultado[index++] = prestamos[i];
+        for (Prestamo p : prestamos) {
+            if (p.getUsuario().equals(usuario)) {
+                resultado.add(p);
             }
         }
         return resultado;
     }
 
-    public Prestamo[] historial() {
-        Prestamo[] resultado = new Prestamo[contador];
-        System.arraycopy(prestamos, 0, resultado, 0, contador);
-        return resultado;
+    public ArrayList<Prestamo> todos() {
+        return new ArrayList<>(prestamos);
     }
 }
